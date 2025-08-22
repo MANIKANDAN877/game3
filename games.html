@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Click Game</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      text-align: center;
+      background: linear-gradient(to Left, #4facfe, #00f2fe);
+      color: white;
+      padding-top: 50px;
+    }
+
+    h1 {
+      font-size:larger;
+    }
+
+    #clickBtn, #startBtn {
+      padding: 15px 30px;
+      font-size:medium;
+      margin: 10px;
+      border: none;
+      border-radius: 10px;
+      background-color: #ffffff;
+      color: #333;
+      cursor:all-scroll;
+      
+    }
+    #startBtn{
+        cursor: pointer;
+    }
+
+    #clickBtn:active {
+      transform: scale(0.95);
+    }
+
+    #score, #timer, #highScore {
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <h1> Click Game </h1>
+  <p>Time Left: <span id="timer">40</span> seconds</p>
+  <p>Score: <span id="score">0</span></p>
+  <p>High Score: <span id="highScore">0</span></p>
+
+  <button id="startBtn">Start Game</button>
+  <button id="clickBtn" disabled>Click me!</button>
+
+  <p id="message"></p>
+  <canvas id="id">
+
+  </canvas>
+  <audio id="clickSound" src="./sample-3s.mp3"></audio>
+
+  <script>
+    let score = 0;
+    let timeLeft = 40;
+    let timerInterval;
+    let gameOver = true;
+    const scoreDisplay = document.getElementById("score");
+    const timerDisplay = document.getElementById("timer");
+    const highScoreDisplay = document.getElementById("highScore");
+    const clickBtn = document.getElementById("clickBtn");
+    const startBtn = document.getElementById("startBtn");
+    const message = document.getElementById("message");
+    const clickSound = document.getElementById("clickSound");
+
+    // Load high score from local storage
+    let highScore = localStorage.getItem("highScore") || 0;
+    highScoreDisplay.textContent = highScore;
+
+    function startGame() {
+      score = 0;
+      timeLeft = 10;
+      gameOver = false;
+      scoreDisplay.textContent = score;
+      timerDisplay.textContent = timeLeft;
+      message.textContent = "";
+      clickBtn.disabled = false;
+
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        timerDisplay.textContent = timeLeft;
+        if (timeLeft <= 0) {
+          endGame();
+        }
+      }, 1000);
+    }
+
+    function endGame() {
+      clearInterval(timerInterval);
+      gameOver = true;
+      clickBtn.disabled = true;
+      message.textContent = "⏰ Game Over! Final score nanba: " + score;
+
+      if (score > highScore) {
+        highScore = score;
+        localStorage.setItem("highScore", highScore);
+        highScoreDisplay.textContent = highScore;
+        message.textContent += " 🏆 New High Score!";
+      }
+    }
+
+    clickBtn.addEventListener("click", () => {
+      if (!gameOver) {
+        score++;
+        scoreDisplay.textContent = score;
+        clickSound.currentTime = 0;
+        clickSound.play();
+      }
+    });
+
+    startBtn.addEventListener("click", startGame);
+  </script>
+</body>
+</html>
